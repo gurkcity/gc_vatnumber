@@ -155,17 +155,21 @@ trait ModuleTrait
 
     public function uninstall(): bool
     {
-        $install = new Install(
-            $this,
-            $this->getSettings()
-        );
-        $result = $install->uninstallModule();
+        try {
+            $install = new Install(
+                $this,
+                $this->getSettings()
+            );
+            $result = $install->uninstallModule();
 
-        if ($result && method_exists($this, 'uninstallPost')) {
-            $result = $this->uninstallPost();
+            if ($result && method_exists($this, 'uninstallPost')) {
+                $this->uninstallPost();
+            }
+        } catch (\Exception $e) {
+            $this->getLogger()->getInstanceOrCreate('install')->error('Uninstallation failed: ' . $e->getMessage());
         }
 
-        return parent::uninstall() && $result;
+        return parent::uninstall();
     }
 
     public function reset(): bool

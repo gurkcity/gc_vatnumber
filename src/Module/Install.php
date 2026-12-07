@@ -357,10 +357,18 @@ class Install
 
     public function uninstallConfig(): bool
     {
-        /**
-         * @var ConfigurationAdapter $configurationAdapter
-         */
-        $configurationAdapter = $this->module->get('onlineshopmodule.module.vatnumber.configurationadapter');
+        try {
+            /**
+             * @var ConfigurationAdapter $configurationAdapter
+             */
+            $configurationAdapter = $this->module->get('onlineshopmodule.module.vatnumber.configurationadapter');
+        } catch (\Exception $e) {
+            $configurationAdapter = new ConfigurationAdapter(
+                $this->module,
+                new ConfigurationAdapterPrestaShop(),
+                null
+            );
+        }
 
         foreach ($this->settings->getConfig() as $config) {
             if (!$config->canUninstall()) {
