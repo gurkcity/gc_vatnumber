@@ -52,6 +52,9 @@ class Settings extends AbstractSettings
     public function hooks(): array
     {
         return [
+            // PrestaShop 9 resolves the alias "taxManager" to "actionTaxManager".
+            // Registering the alias creates a second hook, which tax calculation does not use.
+            'actionTaxManager' => new Hook('actionTaxManager'),
             'actionValidateOrder' => new Hook('actionValidateOrder'),
             'actionFrontControllerSetVariables' => new Hook('actionFrontControllerSetVariables'),
         ];

@@ -31,7 +31,7 @@ class GC_Vatnumber extends TaxManagerModule
 
     public function __construct()
     {
-        $this->version = '9.0.0';
+        $this->version = '9.0.1';
 
         $this->name = 'gc_vatnumber';
 
