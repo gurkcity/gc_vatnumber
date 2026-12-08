@@ -56,6 +56,7 @@ class Settings extends AbstractSettings
             // Registering the alias creates a second hook, which tax calculation does not use.
             'actionTaxManager' => new Hook('actionTaxManager'),
             'actionValidateOrder' => new Hook('actionValidateOrder'),
+            'displayInvoiceLegalFreeText' => new Hook('displayInvoiceLegalFreeText'),
             'actionFrontControllerSetVariables' => new Hook('actionFrontControllerSetVariables'),
         ];
     }
@@ -68,6 +69,12 @@ class Settings extends AbstractSettings
     public function sql(): Sql
     {
         $schema = new Schema();
+        $table = $schema->createTable($this->dbPrefix . 'gc_vatnumber_order_tax');
+        $table->addColumn('id_gc_vatnumber_order_tax', 'integer', ['unsigned' => true, 'autoincrement' => true]);
+        $table->addColumn('id_order', 'integer', ['unsigned' => true]);
+        $table->addColumn('notice', 'string', ['length' => 16]);
+        $table->setPrimaryKey(['id_gc_vatnumber_order_tax']);
+        $table->addUniqueIndex(['id_order']);
 
         return new Sql($schema);
     }

@@ -35,6 +35,8 @@ class B2BIdentifier
     const TYPE_WITH_TAX = 0;
     const TYPE_TAX_IN_TOTAL = 1;
     const TYPE_TAX_EXCL = 2;
+    const NOTICE_INTRA_EU = 'intra_eu';
+    const NOTICE_EXPORT = 'export';
 
     private $address = null;
 
@@ -70,6 +72,23 @@ class B2BIdentifier
         }
 
         return self::TYPE_WITH_TAX;
+    }
+
+    /**
+     * Reason stored on the order when this address is invoiced without VAT.
+     * Null when the address is not tax exempt.
+     */
+    public function exemptionNotice(): ?string
+    {
+        if ($this->isCompanyWithVatInEu()) {
+            return self::NOTICE_INTRA_EU;
+        }
+
+        if ($this->isNotHomeAndNotEu()) {
+            return self::NOTICE_EXPORT;
+        }
+
+        return null;
     }
 
     private function isHomeCountry(): bool

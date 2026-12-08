@@ -11,6 +11,8 @@
 
 namespace Onlineshopmodule\PrestaShop\Module\Vatnumber\Traits;
 
+use Onlineshopmodule\PrestaShop\Module\Vatnumber\Model\OrderTaxNotice;
+
 trait ModuleHookTrait
 {
     public function hookTaxManager($args)
@@ -27,7 +29,40 @@ trait ModuleHookTrait
             return;
         }
 
-        $this->updateOrder($params['order']);
+        OrderTaxNotice::saveForOrder($params['order']);
+    }
+
+    public function hookDisplayInvoiceLegalFreeText($params)
+    {
+        if (
+            empty($params['order'])
+            || !($params['order'] instanceof \Order)
+        ) {
+            return '';
+        }
+
+        $order = $params['order'];
+        $notice = OrderTaxNotice::findByOrderId((int) $order->id);
+
+        if (!$notice || $notice->getSource() === '') {
+            return '';
+        }
+
+        $language = new \Language((int) $order->id_lang);
+        $locale = \Validate::isLoadedObject($language) ? (string) $language->locale : null;
+        $text = $this->trans($notice->getSource(), [], 'Modules.Gcvatnumber.Admin', $locale ?: null);
+        $legal = trim((string) \Configuration::get(
+            'PS_INVOICE_LEGAL_FREE_TEXT',
+            (int) $order->id_lang,
+            null,
+            (int) $order->id_shop
+        ));
+
+        if ($legal !== '') {
+            return $text . "\n\n" . $legal;
+        }
+
+        return $text;
     }
 
     public function hookActionFrontControllerSetVariables($params)

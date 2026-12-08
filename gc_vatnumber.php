@@ -9,7 +9,6 @@
  * @license   commercial, see licence.txt
  */
 
-use Onlineshopmodule\PrestaShop\Module\Vatnumber\Traits\ModuleFunctionsTrait;
 use Onlineshopmodule\PrestaShop\Module\Vatnumber\Traits\ModuleHelperTrait;
 use Onlineshopmodule\PrestaShop\Module\Vatnumber\Traits\ModuleHookTrait;
 use Onlineshopmodule\PrestaShop\Module\Vatnumber\Traits\ModuleLicenseTrait;
@@ -24,14 +23,13 @@ require_once __DIR__ . '/vendor/autoload.php';
 class GC_Vatnumber extends TaxManagerModule
 {
     use ModuleTrait;
-    use ModuleFunctionsTrait;
     use ModuleHelperTrait;
     use ModuleHookTrait;
     use ModuleLicenseTrait;
 
     public function __construct()
     {
-        $this->version = '9.1.0';
+        $this->version = '9.1.1';
 
         $this->name = 'gc_vatnumber';
 
