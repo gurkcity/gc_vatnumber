@@ -45,3 +45,81 @@
     </label>
   </div>
 {% endblock image_file_widget %}
+
+{% block eu_country_choice_widget %}
+  {% set selected = value is iterable ? value : [] %}
+  <div class="gc-eu-countries" id="{{ id }}">
+    <div class="form-row align-items-center mb-2">
+      <div class="col-md-5 mb-2 mb-md-0">
+        <input type="search" class="form-control gc-eu-countries__search" placeholder="{{ 'Search by name or ISO code'|trans({}, 'Modules.Gcvatnumber.Admin') }}" aria-label="{{ 'Search by name or ISO code'|trans({}, 'Modules.Gcvatnumber.Admin') }}">
+      </div>
+      <div class="col-md-3 mb-2 mb-md-0">
+        <select class="custom-select gc-eu-countries__zone" aria-label="{{ 'Zone'|trans({}, 'Admin.Global') }}">
+          <option value="">{{ 'All zones'|trans({}, 'Modules.Gcvatnumber.Admin') }}</option>
+          {% for zone in zones %}
+            <option value="{{ zone }}">{{ zone }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="table-responsive gc-eu-countries__table">
+      <table class="grid-table table mb-0">
+        <thead class="thead-default">
+          <tr class="column-headers">
+            <th scope="col">
+              <div class="md-checkbox">
+                <label>
+                  <input type="checkbox" class="gc-eu-countries__toggle-visible" aria-label="{{ 'Select all'|trans({}, 'Modules.Gcvatnumber.Admin') }}">
+                  <i class="md-checkbox-control"></i>
+                </label>
+              </div>
+            </th>
+            <th scope="col"><button type="button" class="btn btn-link p-0 font-weight-bold text-dark" data-sort="name">{{ 'Country'|trans({}, 'Admin.Global') }}</button></th>
+            <th scope="col"><button type="button" class="btn btn-link p-0 font-weight-bold text-dark" data-sort="iso">{{ 'ISO code'|trans({}, 'Admin.International.Feature') }}</button></th>
+            <th scope="col"><button type="button" class="btn btn-link p-0 font-weight-bold text-dark" data-sort="zone">{{ 'Zone'|trans({}, 'Admin.Global') }}</button></th>
+            <th scope="col"><button type="button" class="btn btn-link p-0 font-weight-bold text-dark" data-sort="active">{{ 'Enabled'|trans({}, 'Admin.Global') }}</button></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for country in countries %}
+            {% set checked = country.official or country.iso_code in selected %}
+            <tr class="{{ country.official ? 'table-active text-white' : '' }}" data-name="{{ country.name|lower }}" data-iso="{{ country.iso_code|lower }}" data-zone="{{ country.zone }}" data-active="{{ country.active ? '1' : '0' }}">
+              <td>
+                <div class="md-checkbox">
+                  <label>
+                    <input
+                      type="checkbox"
+                      name="{{ full_name }}[]"
+                      value="{{ country.iso_code }}"
+                      aria-label="{{ country.name }}"
+                      {% if checked %}checked="checked"{% endif %}
+                      {% if country.official %}disabled="disabled"{% endif %}
+                    >
+                    <i class="md-checkbox-control"></i>
+                  </label>
+                </div>
+                {% if country.official %}
+                  <input type="hidden" name="{{ full_name }}[]" value="{{ country.iso_code }}">
+                {% endif %}
+              </td>
+              <td>{{ country.name }}</td>
+              <td>{{ country.iso_code }}</td>
+              <td>{{ country.zone }}</td>
+              <td>
+                {% if country.active %}
+                  <span class="badge badge-success">{{ 'Yes'|trans({}, 'Admin.Global') }}</span>
+                {% else %}
+                  <span class="badge badge-danger">{{ 'No'|trans({}, 'Admin.Global') }}</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% for iso in missing_official_iso_codes %}
+      <input type="hidden" name="{{ full_name }}[]" value="{{ iso }}">
+    {% endfor %}
+  </div>
+  {{ block('form_help') }}
+{% endblock eu_country_choice_widget %}

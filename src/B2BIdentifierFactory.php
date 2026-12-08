@@ -22,16 +22,24 @@ class B2BIdentifierFactory
         $home_country,
         $eu_countries
     ) {
-        $this->home_country = $home_country;
-        $this->eu_countries = $eu_countries;
+        $this->home_country = $this->filledValues($home_country);
+        $this->eu_countries = $this->filledValues($eu_countries);
+    }
 
-        if (!is_array($this->home_country)) {
-            $this->home_country = [$this->home_country];
+    /**
+     * @param mixed $value
+     *
+     * @return array<int, mixed>
+     */
+    private function filledValues($value): array
+    {
+        if (!is_array($value)) {
+            $value = [$value];
         }
 
-        if (!is_array($this->eu_countries)) {
-            $this->eu_countries = [$this->eu_countries];
-        }
+        return array_values(array_filter($value, static function ($item) {
+            return $item !== null && $item !== '' && $item !== false && $item !== 0 && $item !== '0';
+        }));
     }
 
     public function getB2BIdentifierForAddress(Address $address): B2BIdentifier

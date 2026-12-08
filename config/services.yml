@@ -132,7 +132,12 @@ services:
     arguments:
       $context: '@=service("prestashop.adapter.legacy.context").getContext()'
       $module: '@onlineshopmodule.module.vatnumber.gc_vatnumber'
-      $countryChoices: '@=service("prestashop.core.form.choice_provider.country_by_id").getChoices()'
+    tags:
+      - { name: form.type }
+
+  onlineshopmodule.module.vatnumber.form.type.eu_country_choice:
+    class: Onlineshopmodule\PrestaShop\Module\Vatnumber\Form\Type\EuCountryChoiceType
+    public: true
     tags:
       - { name: form.type }
 

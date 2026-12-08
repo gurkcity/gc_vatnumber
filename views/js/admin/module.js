@@ -83,6 +83,7 @@ const gc_vatnumber = {
     gc_vatnumber.toggleLogoRow();
 
     gc_vatnumber.rearrangeTabs();
+    gc_vatnumber.initEuCountries();
 
     $(help_link).attr('target', '_blank');
   },
@@ -107,6 +108,90 @@ const gc_vatnumber = {
     } else {
       $(rowSelector).hide();
     }
+  },
+
+  initEuCountries: () => {
+    $('.gc-eu-countries').each((_, element) => {
+      const root = $(element);
+      const search = root.find('.gc-eu-countries__search');
+      const zone = root.find('.gc-eu-countries__zone');
+      const toggle = root.find('.gc-eu-countries__toggle-visible');
+
+      const visibleCheckboxes = () => root.find('tbody input[type="checkbox"]').filter((_, element) => {
+        const row = element.closest('tr');
+
+        return row && !row.classList.contains('d-none') && !element.disabled;
+      });
+
+      const applyFilter = () => {
+        const query = String(search.val() || '').trim().toLowerCase();
+        const selectedZone = String(zone.val() || '');
+
+        root.find('tbody tr').each((__, row) => {
+          const $row = $(row);
+          const name = String($row.attr('data-name') || '');
+          const iso = String($row.attr('data-iso') || '');
+          const rowZone = String($row.attr('data-zone') || '');
+          const matchesQuery = query === '' || name.indexOf(query) !== -1 || iso.indexOf(query) !== -1;
+          const matchesZone = selectedZone === '' || rowZone === selectedZone;
+
+          $row.toggleClass('d-none', !(matchesQuery && matchesZone));
+        });
+
+        syncToggle();
+      };
+
+      const syncToggle = () => {
+        const boxes = visibleCheckboxes();
+        const checked = boxes.filter((_, element) => element.checked).length;
+        const input = toggle.get(0);
+
+        if (!input) {
+          return;
+        }
+
+        input.checked = boxes.length > 0 && checked === boxes.length;
+        input.indeterminate = checked > 0 && checked < boxes.length;
+      };
+
+      const setVisible = (checked) => {
+        visibleCheckboxes().each((_, element) => {
+          element.checked = checked;
+        });
+        syncToggle();
+      };
+
+      search.on('keydown', (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+        }
+      });
+      search.on('input', applyFilter);
+      zone.on('change', applyFilter);
+      root.on('change', 'tbody input[type="checkbox"]', syncToggle);
+      toggle.on('change', () => setVisible(toggle.prop('checked')));
+
+      root.on('click', 'thead [data-sort]', (event) => {
+        const key = String($(event.currentTarget).attr('data-sort') || '');
+        const tbody = root.find('tbody');
+        const rows = tbody.find('tr').get();
+        const direction = root.attr('data-sort-key') === key && root.attr('data-sort-dir') === 'asc' ? 'desc' : 'asc';
+
+        rows.sort((left, right) => {
+          const leftValue = String($(left).attr('data-' + key) || '');
+          const rightValue = String($(right).attr('data-' + key) || '');
+          const result = leftValue.localeCompare(rightValue, undefined, {numeric: true, sensitivity: 'base'});
+
+          return direction === 'asc' ? result : -result;
+        });
+
+        tbody.append(rows);
+        root.attr('data-sort-key', key);
+        root.attr('data-sort-dir', direction);
+      });
+
+      syncToggle();
+    });
   },
 
   rearrangeTabs: () => {

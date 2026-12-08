@@ -106,12 +106,12 @@
   <script>
     const menuIcons = {{ menuIcons|json_encode|raw }};
   </script>
-  <script src="{{ module.path }}views/js/admin/module.js"></script>
+  <script src="{{ module.path }}views/js/admin/module.js?v={{ module.version }}.2"></script>
 {% endblock %}
 
 {% block extra_stylesheets %}
   {{ parent() }}
-  <link rel="stylesheet" type="text/css" href="{{ module.path }}views/css/admin/module.css">
+  <link rel="stylesheet" type="text/css" href="{{ module.path }}views/css/admin/module.css?v={{ module.version }}.2">
 
   {% if module.hideConfigTab %}
     <style>

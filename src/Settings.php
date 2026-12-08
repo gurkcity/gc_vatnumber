@@ -30,11 +30,11 @@ class Settings extends AbstractSettings
             ),
             'HOME_COUNTRY' => new Config(
                 'HOME_COUNTRY',
-                '[]'
+                json_encode('')
             ),
             'EU_COUNTRIES' => new Config(
                 'EU_COUNTRIES',
-                '[]'
+                json_encode(CountryConfiguration::officialEuIsoCodes())
             ),
         ];
     }

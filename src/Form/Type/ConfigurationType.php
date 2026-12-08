@@ -11,6 +11,7 @@
 
 namespace Onlineshopmodule\PrestaShop\Module\Vatnumber\Form\Type;
 
+use Onlineshopmodule\PrestaShop\Module\Vatnumber\CountryConfiguration;
 use PrestaShopBundle\Form\Admin\Type\MultistoreConfigurationType;
 use PrestaShopBundle\Form\Admin\Type\SwitchType;
 use PrestaShopBundle\Form\Admin\Type\TranslatorAwareType;
@@ -23,21 +24,18 @@ class ConfigurationType extends TranslatorAwareType
     protected $context;
     protected $config;
     protected $module;
-    protected $countryChoices;
 
     public function __construct(
         TranslatorInterface $translator,
         array $locales,
         \Context $context,
-        \GC_Vatnumber $module,
-        array $countryChoices
+        \GC_Vatnumber $module
     ) {
         parent::__construct($translator, $locales);
 
         $this->context = $context;
         $this->module = $module;
         $this->config = $this->module->config;
-        $this->countryChoices = $countryChoices;
     }
 
     public function buildForm(FormBuilderInterface $builder, array $options)
@@ -46,25 +44,20 @@ class ConfigurationType extends TranslatorAwareType
             ->add('home_country', ChoiceType::class, [
                 'label' => $this->trans('Home country', 'Modules.Gcvatnumber.Admin'),
                 'help' => $this->trans('Select a country here that corresponds to you home country', 'Modules.Gcvatnumber.Admin'),
-                'choices' => $this->resolveCountryChoices(),
+                'choices' => $this->homeCountryChoices(),
                 'multistore_configuration_key' => $this->config->getName('HOME_COUNTRY'),
                 'required' => true,
-                'placeholder' => false,
-                'multiple' => true,
-                'attr' => [
-                    'size' => 10,
-                ],
+                'placeholder' => $this->trans('-- Choose a country --', 'Modules.Gcvatnumber.Admin'),
+                'multiple' => false,
             ])
-            ->add('eu_countries', ChoiceType::class, [
+            ->add('eu_countries', EuCountryChoiceType::class, [
                 'label' => $this->trans('Select EU-Countries', 'Modules.Gcvatnumber.Admin'),
-                'choices' => $this->resolveCountryChoices(),
+                'help' => $this->trans('Official EU member states stay selected. Additional countries can be marked in the list.', 'Modules.Gcvatnumber.Admin'),
+                'countries' => $this->countryRows(),
+                'zones' => $this->countryZones(),
+                'official_iso_codes' => CountryConfiguration::officialEuIsoCodes(),
                 'multistore_configuration_key' => $this->config->getName('EU_COUNTRIES'),
-                'required' => true,
-                'placeholder' => false,
-                'multiple' => true,
-                'attr' => [
-                    'size' => 10,
-                ],
+                'required' => false,
             ])
         ;
 
@@ -106,14 +99,71 @@ class ConfigurationType extends TranslatorAwareType
         return MultistoreConfigurationType::class;
     }
 
-    private function resolveCountryChoices(): array
+    /**
+     * @return array<string, string>
+     */
+    private function homeCountryChoices(): array
     {
-        $countryChoices = [];
-        foreach($this->countryChoices as $name => $id) {
-            $key = $name . ' (ID: ' . $id . ')';
-            $countryChoices[$key] = $id;
+        $choices = [];
+
+        foreach ($this->countryRows() as $country) {
+            $choices[$country['name'] . ' (' . $country['iso_code'] . ')'] = $country['iso_code'];
         }
 
-        return $countryChoices;
+        return $choices;
+    }
+
+    /**
+     * @return string[]
+     */
+    private function countryZones(): array
+    {
+        $zones = [];
+
+        foreach ($this->countryRows() as $country) {
+            if ($country['zone'] !== '') {
+                $zones[$country['zone']] = $country['zone'];
+            }
+        }
+
+        $zones = array_values($zones);
+        sort($zones, SORT_NATURAL | SORT_FLAG_CASE);
+
+        return $zones;
+    }
+
+    /**
+     * @return array<int, array{iso_code: string, name: string, zone: string, active: bool, official: bool}>
+     */
+    private function countryRows(): array
+    {
+        static $countries = null;
+
+        if ($countries !== null) {
+            return $countries;
+        }
+
+        $countries = [];
+        $langId = (int) ($this->context->language->id ?? 0);
+        $rows = \Country::getCountries($langId, false, false, false);
+        $officialIsoCodes = CountryConfiguration::officialEuIsoCodes();
+
+        foreach ($rows as $row) {
+            $isoCode = strtoupper((string) ($row['iso_code'] ?? ''));
+
+            if (!preg_match('/^[A-Z]{2}$/', $isoCode)) {
+                continue;
+            }
+
+            $countries[] = [
+                'iso_code' => $isoCode,
+                'name' => (string) ($row['country'] ?? $isoCode),
+                'zone' => (string) ($row['zone'] ?? ''),
+                'active' => (bool) ($row['active'] ?? false),
+                'official' => in_array($isoCode, $officialIsoCodes, true),
+            ];
+        }
+
+        return $countries;
     }
 }

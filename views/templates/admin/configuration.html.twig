@@ -8,7 +8,10 @@
  *#}
 
 {% extends '@Modules/gc_vatnumber/views/templates/admin/header/moduleheader.html.twig' %}
-{% form_theme form '@PrestaShop/Admin/TwigTemplateForm/prestashop_ui_kit.html.twig' %}
+{% form_theme form with [
+  '@PrestaShop/Admin/TwigTemplateForm/prestashop_ui_kit.html.twig',
+  '@Modules/gc_vatnumber/views/templates/admin/fields.html.twig'
+] %}
 
 {% block content %}
   {{ form_start(form, {'method': 'post'}) }}

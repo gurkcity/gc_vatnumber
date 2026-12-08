@@ -11,6 +11,7 @@
 
 namespace Onlineshopmodule\PrestaShop\Module\Vatnumber\Form\DataProvider;
 
+use Onlineshopmodule\PrestaShop\Module\Vatnumber\CountryConfiguration;
 use Onlineshopmodule\PrestaShop\Module\Vatnumber\Form\AbstractFormDataProvider;
 use PrestaShop\PrestaShop\Core\Form\FormDataProviderInterface;
 
@@ -21,8 +22,8 @@ class ConfigurationFormDataProvider extends AbstractFormDataProvider implements 
         return [
             'js_defer' => $this->configurationAdapter->get('JS_DEFER'),
             'theme' => $this->configurationAdapter->get('THEME'),
-            'home_country' => json_decode($this->configurationAdapter->get('HOME_COUNTRY')),
-            'eu_countries' => json_decode($this->configurationAdapter->get('EU_COUNTRIES')),
+            'home_country' => $this->homeCountryValue(),
+            'eu_countries' => $this->euCountryValue(),
         ];
     }
 
@@ -36,16 +37,42 @@ class ConfigurationFormDataProvider extends AbstractFormDataProvider implements 
             $this->updateConfiguration('THEME', 'theme', $data);
         }
 
-        if (isset($data['home_country'])) {
-            $data['home_country'] = json_encode($data['home_country']);
+        if (array_key_exists('home_country', $data)) {
+            $iso = strtoupper(trim((string) $data['home_country']));
+            $data['home_country'] = json_encode(preg_match('/^[A-Z]{2}$/', $iso) ? $iso : '');
             $this->updateConfiguration('HOME_COUNTRY', 'home_country', $data);
         }
 
-        if (isset($data['eu_countries'])) {
-            $data['eu_countries'] = json_encode($data['eu_countries']);
+        if (array_key_exists('eu_countries', $data)) {
+            $data['eu_countries'] = json_encode(array_values(array_unique(array_merge(
+                CountryConfiguration::officialEuIsoCodes(),
+                CountryConfiguration::toIsoList($data['eu_countries'])
+            ))));
             $this->updateConfiguration('EU_COUNTRIES', 'eu_countries', $data);
         }
 
         return [];
+    }
+
+    private function homeCountryValue(): ?string
+    {
+        $iso = CountryConfiguration::firstIso($this->configurationAdapter->get('HOME_COUNTRY'));
+
+        if ($iso === '' || !\Country::getByIso($iso)) {
+            return null;
+        }
+
+        return $iso;
+    }
+
+    /**
+     * @return string[]
+     */
+    private function euCountryValue(): array
+    {
+        return array_values(array_unique(array_merge(
+            CountryConfiguration::officialEuIsoCodes(),
+            CountryConfiguration::toIsoList($this->configurationAdapter->get('EU_COUNTRIES'))
+        )));
     }
 }

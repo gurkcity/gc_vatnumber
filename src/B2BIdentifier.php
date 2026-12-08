@@ -36,16 +36,6 @@ class B2BIdentifier
     const TYPE_TAX_IN_TOTAL = 1;
     const TYPE_TAX_EXCL = 2;
 
-    /**
-     * EU member states. A country stays inside the EU even when the merchant
-     * did not select it in the module configuration.
-     */
-    private const EU_ISO_CODES = [
-        'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR',
-        'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL',
-        'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE',
-    ];
-
     private $address = null;
 
     /** @var array */
@@ -90,7 +80,9 @@ class B2BIdentifier
             return false;
         }
 
-        return in_array($country->id, $this->home_country);
+        $iso = $this->countryIsoCode($country);
+
+        return $iso !== '' && in_array($iso, CountryConfiguration::toIsoList($this->home_country), true);
     }
 
     private function isEuCountry(): bool
@@ -101,11 +93,22 @@ class B2BIdentifier
             return false;
         }
 
-        if (in_array(strtoupper((string) $country->iso_code), self::EU_ISO_CODES, true)) {
+        $iso = $this->countryIsoCode($country);
+
+        if ($iso === '') {
+            return false;
+        }
+
+        if (in_array($iso, CountryConfiguration::officialEuIsoCodes(), true)) {
             return true;
         }
 
-        return in_array($country->id, $this->eu_countries);
+        return in_array($iso, CountryConfiguration::toIsoList($this->eu_countries), true);
+    }
+
+    private function countryIsoCode(Country $country): string
+    {
+        return strtoupper((string) $country->iso_code);
     }
 
     private function isNotHomeAndNotEu(): bool

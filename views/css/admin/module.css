@@ -219,3 +219,15 @@
 }
 
 /* Custom styles here: */
+.gc-eu-countries__table {
+  max-height: 28rem;
+}
+.gc-eu-countries .grid-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: #fff;
+}
+.gc-eu-countries tr.table-active td {
+  color: #fff;
+}

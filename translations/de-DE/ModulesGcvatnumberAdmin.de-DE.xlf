@@ -10,6 +10,10 @@
         <source>(waiting for validation)</source>
         <target>(warten auf Validierung)</target>
       </trans-unit>
+      <trans-unit id="038b34b36ec9eaf5f96d11e17f208f1b">
+        <source>-- Choose a country --</source>
+        <target>-- Land auswählen --</target>
+      </trans-unit>
       <trans-unit id="004bf6c9a40003140292e97330236c53">
         <source>Action</source>
         <target>Aktion</target>
@@ -61,6 +65,10 @@
       <trans-unit id="4fb02e115743467cfbf305c9f70d3ef8">
         <source>All tabs have been reset successfully</source>
         <target>Alle Menüeinträge wurden erfolgreich zurückgesetzt</target>
+      </trans-unit>
+      <trans-unit id="d42a5c74df19fd78d7f8bd5b8bc3ab72">
+        <source>All zones</source>
+        <target>Alle Zonen</target>
       </trans-unit>
       <trans-unit id="d13b8fb29f88af2956251e248608c8d0">
         <source>An error occurred while saving:</source>
@@ -406,6 +414,10 @@
         <source>Object saved!</source>
         <target>Objekt gespeichert!</target>
       </trans-unit>
+      <trans-unit id="1831c7babc07db140ea7def5569b6163">
+        <source>Official EU member states stay selected. Additional countries can be marked in the list.</source>
+        <target>Offizielle EU-Mitgliedstaaten bleiben ausgewählt. Weitere Länder können in der Liste markiert werden.</target>
+      </trans-unit>
       <trans-unit id="86514803e5a513ddace2adbf4bb0d111">
         <source>Order State Awaiting Payment</source>
         <target>Warten auf Zahlungseingang</target>
@@ -562,6 +574,10 @@
         <source>Scope</source>
         <target>Scope</target>
       </trans-unit>
+      <trans-unit id="c47ca8fd889110651fb38959f9f5af3c">
+        <source>Search by name or ISO code</source>
+        <target>Nach Name oder ISO-Code suchen</target>
+      </trans-unit>
       <trans-unit id="8ece920b36ee0e3582e75517eb67a4b7">
         <source>Select EU-Countries</source>
         <target>EU-Länder auswählen</target>
@@ -569,6 +585,10 @@
       <trans-unit id="5684c3ad0fe1361315535912a3c27005">
         <source>Select a country here that corresponds to you home country</source>
         <target>Wählen Sie hier das Land aus, das Ihrem Heimatland entspricht.</target>
+      </trans-unit>
+      <trans-unit id="4c41e0bd957698b58100a5c687d757d9">
+        <source>Select all</source>
+        <target>Alle auswählen</target>
       </trans-unit>
       <trans-unit id="f4f70727dc34561dfde1a3c529b6205c">
         <source>Settings</source>
